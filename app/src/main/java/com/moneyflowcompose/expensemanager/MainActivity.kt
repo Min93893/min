@@ -4,6 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -54,7 +62,7 @@ fun MainContainer(viewModel: ExpenseViewModel) {
 
     Scaffold(
         bottomBar = {
-            // Ẩn thanh bottomBar nếu đang ở màn hình Auth hoặc màn hình nhập chi tiêu full-screen
+            // [GIỮ NGUYÊN] Ẩn thanh bottomBar nếu đang ở màn hình Auth hoặc màn hình nhập chi tiêu full-screen
             if (currentRoute != Screen.Login.route && currentRoute != Screen.Register.route && currentRoute != addExpenseRoute) {
                 NavigationBar {
                     bottomNavigationItems.forEach { screen ->
@@ -75,7 +83,7 @@ fun MainContainer(viewModel: ExpenseViewModel) {
             }
         },
         floatingActionButton = {
-            // Chỉ hiện nút dấu cộng tại các màn hình chính sau khi đăng nhập
+            // [GIỮ NGUYÊN] Chỉ hiện nút dấu cộng tại các màn hình chính sau khi đăng nhập
             if (currentRoute != Screen.Login.route && currentRoute != Screen.Register.route && currentRoute != addExpenseRoute) {
                 FloatingActionButton(
                     onClick = { navController.navigate(addExpenseRoute) },
@@ -93,10 +101,24 @@ fun MainContainer(viewModel: ExpenseViewModel) {
                 navController = navController,
                 startDestination = Screen.Login.route
             ) {
-                // --- TUYẾN ĐƯỜNG AUTH (ĐÃ THÊM VIEWMODEL PHÙ HỢP VỚI AUTHSCREENS) ---
-                composable(Screen.Login.route) {
+                // =======================================================================
+                // --- 1. TUYẾN ĐƯỜNG AUTH (HIỆU ỨNG TAN BIẾN ĐIỆN ẢNH) ---
+                // =======================================================================
+                composable(
+                    route = Screen.Login.route,
+                    exitTransition = {
+                        // Khi Login xong đi vào Home: Phóng nhẹ lên và mờ dần cực sang
+                        scaleOut(animationSpec = tween(350, easing = FastOutSlowInEasing), targetScale = 1.05f) +
+                                fadeOut(animationSpec = tween(350))
+                    },
+                    popEnterTransition = {
+                        // Khi từ Register quay lại Login
+                        scaleIn(animationSpec = tween(350, easing = FastOutSlowInEasing), initialScale = 0.95f) +
+                                fadeIn(animationSpec = tween(350))
+                    }
+                ) {
                     LoginScreen(
-                        viewModel = viewModel, // ĐÃ SỬA: Thêm tham số viewModel vào đây
+                        viewModel = viewModel,
                         onLoginSuccess = {
                             navController.navigate(Screen.Home.route) {
                                 popUpTo(Screen.Login.route) { inclusive = true }
@@ -108,9 +130,13 @@ fun MainContainer(viewModel: ExpenseViewModel) {
                     )
                 }
 
-                composable(Screen.Register.route) {
+                composable(
+                    route = Screen.Register.route,
+                    enterTransition = { fadeIn(animationSpec = tween(300)) },
+                    exitTransition = { fadeOut(animationSpec = tween(300)) }
+                ) {
                     RegisterScreen(
-                        viewModel = viewModel, // ĐÃ SỬA: Thêm tham số viewModel vào đây
+                        viewModel = viewModel,
                         onRegisterSuccess = {
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(Screen.Register.route) { inclusive = true }
@@ -122,28 +148,66 @@ fun MainContainer(viewModel: ExpenseViewModel) {
                     )
                 }
 
-                // --- TUYẾN ĐƯỜNG NỘI DUNG CHÍNH ---
-                composable(Screen.Home.route) {
+                // =======================================================================
+                // --- 2. TUYẾN ĐƯỜNG TAB BOTTOMBAR (HIỆU ỨNG MỜ HÒA QUYỆN) ---
+                // =======================================================================
+                composable(
+                    route = Screen.Home.route,
+                    enterTransition = {
+                        scaleIn(animationSpec = tween(400, easing = FastOutSlowInEasing), initialScale = 0.95f) +
+                                fadeIn(animationSpec = tween(400))
+                    },
+                    exitTransition = { fadeOut(animationSpec = tween(250)) },
+                    popEnterTransition = { fadeIn(animationSpec = tween(300)) }
+                ) {
                     HomeScreen(viewModel = viewModel)
                 }
 
-                // Kết nối màn hình Lịch sử giao dịch thời gian thực
-                composable(Screen.History.route) {
+                composable(
+                    route = Screen.History.route,
+                    enterTransition = { fadeIn(animationSpec = tween(250)) },
+                    exitTransition = { fadeOut(animationSpec = tween(250)) }
+                ) {
                     TransactionsScreen(viewModel = viewModel)
                 }
 
-                // Kết nối màn hình Quản lý Ngân sách thời gian thực
-                composable(Screen.Budget.route) {
+                composable(
+                    route = Screen.Budget.route,
+                    enterTransition = { fadeIn(animationSpec = tween(250)) },
+                    exitTransition = { fadeOut(animationSpec = tween(250)) }
+                ) {
                     BudgetScreen(viewModel = viewModel)
                 }
 
-                // Kết nối màn hình Hồ sơ cá nhân
-                composable(Screen.Profile.route) {
+                composable(
+                    route = Screen.Profile.route,
+                    enterTransition = { fadeIn(animationSpec = tween(250)) },
+                    exitTransition = { fadeOut(animationSpec = tween(250)) }
+                ) {
                     ProfileScreen(viewModel = viewModel)
                 }
 
-                // Chức năng điều hướng toàn màn hình Add Expense chuyên nghiệp
-                composable(addExpenseRoute) {
+                // =======================================================================
+                // --- 3. MÀN HÌNH THÊM CHI TIÊU (HIỆU ỨNG TRƯỢT BOTTOM-SHEET CAO CẤP) ---
+                // =======================================================================
+                composable(
+                    route = addExpenseRoute,
+                    enterTransition = {
+                        // Trượt vút thẳng đứng từ dưới đáy máy lên trên kịch trần
+                        slideInVertically(animationSpec = tween(400, easing = FastOutSlowInEasing), initialOffsetY = { it }) +
+                                fadeIn(animationSpec = tween(300))
+                    },
+                    exitTransition = {
+                        // Trượt ngược trả về đáy màn hình khi đóng
+                        slideOutVertically(animationSpec = tween(350, easing = FastOutSlowInEasing), targetOffsetY = { it }) +
+                                fadeOut(animationSpec = tween(300))
+                    },
+                    popExitTransition = {
+                        // Đảm bảo nút back hệ thống cũng kích hoạt trượt xuống hạ màn
+                        slideOutVertically(animationSpec = tween(350, easing = FastOutSlowInEasing), targetOffsetY = { it }) +
+                                fadeOut(animationSpec = tween(300))
+                    }
+                ) {
                     AddExpenseScreen(
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() }

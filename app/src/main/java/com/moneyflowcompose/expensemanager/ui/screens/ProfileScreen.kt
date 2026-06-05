@@ -24,11 +24,20 @@ import com.moneyflowcompose.expensemanager.viewmodel.ExpenseViewModel
 
 @Composable
 fun ProfileScreen(viewModel: ExpenseViewModel) {
+    // ... ở trong hàm ProfileScreen
     var showSavingsGoals by remember { mutableStateOf(false) }
+    var showPremium by remember { mutableStateOf(false) }
 
-    if (showSavingsGoals) {
-        SavingsGoalsScreen(viewModel = viewModel, onBack = { showSavingsGoals = false })
+// CHUYỂN DÒNG NÀY LÊN ĐÂY (trước khi dùng trong if)
+    val isDarkMode by viewModel.isDarkMode
+
+    if (showPremium) {
+        // Bây giờ thì 'isDarkMode' ở đây sẽ không còn báo lỗi nữa
+        PremiumScreen(onBack = { showPremium = false }, isDarkMode = isDarkMode)
+    } else if (showSavingsGoals) {
+        // ...
     } else {
+        // ... toàn bộ nội dung Column của bạn vẫn giữ nguyên ở đây
         val scrollState = rememberScrollState()
         val appColor = Color(viewModel.primaryAppColor.value)
 
@@ -87,6 +96,24 @@ fun ProfileScreen(viewModel: ExpenseViewModel) {
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(text = "Free Plan", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
+                    }
+                }
+            }
+            // --- NÚT PREMIUM MỚI ---
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .clickable { showPremium = true },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("⭐", fontSize = 28.sp)
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text("Nâng cấp Premium", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Mở khóa toàn bộ tính năng cao cấp", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

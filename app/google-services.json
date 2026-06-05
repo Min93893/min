@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "101489982100",
+    "project_id": "expensemanager-3097f",
+    "storage_bucket": "expensemanager-3097f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:101489982100:android:be62f8a93f3e4df7721281",
+        "android_client_info": {
+          "package_name": "com.moneyflowcompose.expensemanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCu8weIb7wXC2_rDMAitFjmpEtdtbzjtX0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
